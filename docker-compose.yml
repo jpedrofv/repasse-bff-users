@@ -1,0 +1,23 @@
+name: repasse-bff-users
+
+services:
+  bff-users:
+    build: .
+    environment:
+      PORT: 3001
+      USERS_SERVICE_URL: http://users-service:8081
+      # Precisa ser o mesmo valor no repasse-bff-payments.
+      JWT_SECRET: ${JWT_SECRET:-segredo-apenas-para-desenvolvimento}
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+# Rede compartilhada com os outros repositórios do Repasse.
+networks:
+  default:
+    name: repasse
+    external: true
